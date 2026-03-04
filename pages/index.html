@@ -1,0 +1,163 @@
+<% layout('@layouts/layout.html', {page_title: "Início" }) %>
+
+<div class="space-y-8 py-6">
+  <section>
+    <div class="container py-8 flex items-center justify-center">
+      <div class="flex flex-col items-start sm:items-center justify-center sm:text-center">
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl lg:max-w-2xl font-bold mb-4">
+           <span class="text-primary">A melhor loja </span>  de Sensi !
+        </h1>
+        <p class="max-w-[600px] text-muted-foreground mb-8">
+          A nossa loja se destaca quando o assunto é sensi.
+        </p>
+        <div class="flex gap-2 items-center text-sm">
+          <a class="group btn-primary" type="button" href="#products">
+            Ver produtos
+            <i data-lucide="arrow-right"
+                class="size-5 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="container py-8" id="clientes-satisfeitos-section" style="display: block !important; visibility: visible !important; opacity: 1 !important; position: relative !important; z-index: 10 !important;">
+    <div class="text-center mb-8" style="display: block !important; visibility: visible !important; position: relative !important; z-index: 10 !important;">
+      <div class="text-4xl font-bold mb-2" style="display: block !important; visibility: visible !important;">
+        <span id="contador" class="text-primary" style="display: inline-block !important; visibility: visible !important; opacity: 1 !important; color: rgb(var(--primary)) !important; font-size: 2.25rem !important; font-weight: 700 !important;">0</span><span class="text-primary" style="display: inline !important;">+</span>
+      </div>
+      <div class="text-lg font-semibold mb-1" style="display: block !important; visibility: visible !important;">CLIENTES SATISFEITOS</div>
+      <div class="text-sm text-muted-foreground" style="display: block !important; visibility: visible !important;">Clientes atendidos com sucesso</div>
+      <div class="text-sm text-muted-foreground" style="display: block !important; visibility: visible !important;">Nossa qualidade faz a diferença!</div>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h4 class="mb-4 lg:text-2xl font-bold">Categorias
+        Populares
+      </h4>
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        <% categories.slice(0, 7).map((category)=> { %>
+        <%- include("@components/category-card.html", { category }) %>
+        <% })%>
+      </div>
+    </div>
+  </section>
+  <section id="products" class="container pb-4 relative scroll-m-24">
+    <div id="categories-container" class="mt-4 relative space-y-4">
+      <% categories.forEach(category=> { %>
+      <div class="min-h-[300px]">
+        <h4
+            class="bg-primary/20 border-2 border-primary w-fit py-2 px-4 rounded-lg text-sm sm:text-base font-semibold backdrop-blur-sm reveal-fade-up visible">
+          <%= category.title %>
+        </h4>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4 mt-4 sm:mt-8 package-list"
+            id="products-list" data-category-id="<%= category.id %>"></div>
+      </div>
+      <% }) %>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function() {
+    console.log('Script de contador iniciado');
+    
+    // Contador animado
+    function animateCounter() {
+      const counter = document.getElementById('contador');
+      console.log('Tentando animar contador:', counter);
+      
+      if (!counter) {
+        console.error('Contador não encontrado!');
+        return;
+      }
+        
+      const target = 10000;
+      const duration = 2000;
+      const startTime = performance.now();
+        
+      function updateCounter(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const current = Math.floor(target * progress);
+            
+        if (counter) {
+          counter.textContent = current.toLocaleString('pt-BR');
+          counter.style.display = 'inline-block';
+          counter.style.visibility = 'visible';
+          counter.style.opacity = '1';
+        }
+            
+        if (progress < 1) {
+          requestAnimationFrame(updateCounter);
+        } else {
+          if (counter) {
+            counter.textContent = target.toLocaleString('pt-BR');
+          }
+        }
+      }
+        
+      requestAnimationFrame(updateCounter);
+    }
+      
+    // Função para garantir que a seção está visível
+    function ensureVisible() {
+      const counter = document.getElementById('contador');
+      const section = document.getElementById('clientes-satisfeitos-section');
+      
+      console.log('Verificando elementos:', { counter, section });
+      
+      if (section) {
+        section.style.display = 'block';
+        section.style.visibility = 'visible';
+        section.style.opacity = '1';
+        section.style.position = 'relative';
+        section.style.zIndex = '10';
+        console.log('Seção configurada');
+      }
+      
+      if (counter) {
+        counter.style.display = 'inline-block';
+        counter.style.visibility = 'visible';
+        counter.style.opacity = '1';
+        console.log('Contador configurado');
+      }
+      
+      return counter && section;
+    }
+    
+    // Inicia a animação
+    function initCounter() {
+      if (ensureVisible()) {
+        console.log('Iniciando animação do contador');
+        setTimeout(() => {
+          animateCounter();
+        }, 500);
+      } else {
+        console.log('Elementos não encontrados, tentando novamente...');
+        setTimeout(initCounter, 300);
+      }
+    }
+    
+    // Múltiplas tentativas de inicialização
+    function start() {
+      ensureVisible();
+      initCounter();
+    }
+    
+    // Tenta quando DOM estiver pronto
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      setTimeout(start, 100);
+    }
+    
+    // Tenta quando página carregar
+    window.addEventListener('load', function() {
+      setTimeout(start, 300);
+    });
+    
+    // Tenta após um delay adicional
+    setTimeout(start, 1000);
+  })();
+</script>
